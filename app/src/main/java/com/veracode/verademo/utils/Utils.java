@@ -52,8 +52,26 @@ public class Utils {
 	}
 
 	public static void setCookie(HttpServletResponse response, String name, String value) {
-		response.addCookie(new Cookie(name, value));
+		// Sanitize cookie name and value to prevent HTTP Response Splitting (CWE-113)
+		String sanitizedName = sanitizeCRLF(name);
+		String sanitizedValue = sanitizeCRLF(value);
+		response.addCookie(new Cookie(sanitizedName, sanitizedValue));
 		upgradeCookieSecurityForHttpsIfRequired(response);
+	}
+
+	/**
+	 * Sanitizes a string by removing carriage return (\r) and line feed (\n) characters
+	 * to prevent HTTP Response Splitting attacks.
+	 *
+	 * @param input the string to sanitize
+	 * @return the sanitized string with CRLF characters removed, or empty string if input is null
+	 */
+	private static String sanitizeCRLF(String input) {
+		if (input == null) {
+			return "";
+		}
+		// Remove all carriage return and line feed characters
+		return input.replaceAll("[\\r\\n]", "");
 	}
 
 	public static String redirect(String destination) {
