@@ -168,13 +168,21 @@ public class BlabController {
 					Blab blab = new Blab();
 					blab.setPostDate(results.getDate(4));
 
+					// Encode all user-controlled data before inserting into HTML
+					String safeUsername = Encode.forHtmlAttribute(results.getString(1));
+					String safeBlabContent = Encode.forHtml(results.getString(3));
+					String safeBlabName = Encode.forHtml(results.getString(2));
+					String safeTimestamp = Encode.forHtml(blab.getPostDateString());
+					int blabId = results.getInt(6);
+					int commentCount = results.getInt(5);
+
 					ret.append(String.format(template,
-							Encode.forHtmlAttribute(results.getString(1)), // username
-							Encode.forHtml(results.getString(3)), // blab content
-							Encode.forHtml(results.getString(2)), // blab name
-							Encode.forHtml(blab.getPostDateString()), // timestamp
-							results.getInt(6), // blabID
-							results.getInt(5) // comment count
+							safeUsername,
+							safeBlabContent,
+							safeBlabName,
+							safeTimestamp,
+							blabId,
+							commentCount
 					));
 				}
 			}
