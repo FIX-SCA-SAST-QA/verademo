@@ -743,8 +743,8 @@ public class UserController {
 				// set to binary type if MIME mapping not found
 				mimeType = "application/octet-stream";
 			}
-			// Sanitize mimeType to prevent CRLF injection
-			mimeType = mimeType.replaceAll("[\\r\\n]", "");
+			// Sanitize mimeType to prevent CRLF injection - remove all control characters
+			mimeType = sanitizeHeaderValue(mimeType);
 			try {
 				logger.info("MIME type: " + URLEncoder.encode(mimeType, "UTF-8"));
 			} catch (UnsupportedEncodingException e) {
@@ -754,8 +754,8 @@ public class UserController {
 			// Set content attributes for the response
 			response.setContentType(mimeType);
 			response.setContentLength((int) downloadFile.length());
-			// Sanitize imageName to prevent CRLF injection
-			String safeImageName = imageName.replaceAll("[\\r\\n]", "");
+			// Sanitize imageName to prevent CRLF injection - remove all control characters
+			String safeImageName = sanitizeHeaderValue(imageName);
 			response.setHeader("Content-Disposition", "attachment; filename=" + safeImageName);
 
 			// get output stream of the response
@@ -983,9 +983,14 @@ public class UserController {
 			message.setSubject("Error detected");
 			/* END EXAMPLE VULNERABILITY */
 
-			message.setText(t.getMessage() + "<br>" + properties.getProperty("test") + displayErrorForWeb(t));
+			// Sanitize error message to avoid exposing sensitive information
+			// Only send generic error notification without detailed stack traces or exception messages
+			String sanitizedMessage = "An error occurred in the application. Please check the server logs for details.";
+			message.setText(sanitizedMessage);
 
 			logger.info("Sending email to admin");
+			// Log the actual error details securely on the server instead
+			logger.error("Error details: " + t.getMessage(), t);
 			Transport.send(message);
 		} catch (MessagingException mex) {
 			mex.printStackTrace();
@@ -1005,5 +1010,20 @@ public class UserController {
 		}
 
 		return ret;
+	}
+
+	/**
+	 * Sanitize a value to be used in an HTTP header by removing all control characters
+	 * including CRLF sequences to prevent HTTP Response Splitting attacks.
+	 *
+	 * @param value The value to sanitize
+	 * @return The sanitized value with all control characters removed
+	 */
+	private static String sanitizeHeaderValue(String value) {
+		if (value == null) {
+			return "";
+		}
+		// Remove all control characters (0x00-0x1F and 0x7F) including CR, LF, and null bytes
+		return value.replaceAll("[\\x00-\\x1F\\x7F]", "");
 	}
 }
