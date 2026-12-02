@@ -169,7 +169,11 @@ public class ResetController {
 				long vary = rand.nextInt(30 * 24 * 3600);
 
 				String username = users[randomUserOffset].getUserName();
-				logger.info("Adding a blab for " + username);
+				try {
+					logger.info("Adding a blab for " + URLEncoder.encode(username, "UTF-8"));
+				} catch (UnsupportedEncodingException e) {
+					logger.info("Adding a blab");
+				}
 
 				blabsStatement.setString(1, username);
 				blabsStatement.setString(2, blabContent);
