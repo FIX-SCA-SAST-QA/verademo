@@ -704,6 +704,9 @@ public class UserController {
 			HttpServletResponse response) {
 		logger.info("Entering downloadImage");
 
+		// Sanitize imageName immediately to prevent CRLF injection in HTTP headers
+		imageName = sanitizeHeaderValue(imageName);
+
 		// Ensure user is logged in
 		String sessionUsername = (String) request.getSession().getAttribute("username");
 		if (sessionUsername == null) {
@@ -752,11 +755,11 @@ public class UserController {
 			}
 
 			// Set content attributes for the response
+			// mimeType and imageName have been sanitized to prevent HTTP Response Splitting
 			response.setContentType(mimeType);
 			response.setContentLength((int) downloadFile.length());
-			// Sanitize imageName to prevent CRLF injection - remove all control characters
-			String safeImageName = sanitizeHeaderValue(imageName);
-			response.setHeader("Content-Disposition", "attachment; filename=" + safeImageName);
+			// imageName was sanitized at method entry to prevent CRLF injection
+			response.setHeader("Content-Disposition", "attachment; filename=" + imageName);
 
 			// get output stream of the response
 			outStream = response.getOutputStream();
