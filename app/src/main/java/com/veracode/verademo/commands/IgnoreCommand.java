@@ -23,7 +23,7 @@ public class IgnoreCommand implements BlabberCommand {
 	}
 
 	@Override
-	public void execute(String blabberUsername) {
+	public void execute(String blabberUsernameTet) {
 		String sqlQuery = "DELETE FROM listeners WHERE blabber=? AND listener=?;";
 		logger.info(sqlQuery);
 		PreparedStatement action;
